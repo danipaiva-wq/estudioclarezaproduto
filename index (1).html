@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estúdio de Clareza — Augusto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+  :root{
+    --ink:#1A1A18;
+    --paper:#FAFAF7;
+    --gold:#C9A96E;
+    --gold-soft:#E7D9BC;
+    --line:#E4E0D6;
+    --card:#FFFFFF;
+    --muted:#6B6B63;
+    --danger:#A65A4A;
+    --radius:18px;
+    --serif:'Cormorant Garamond', serif;
+    --sans:'DM Sans', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.serif{font-family:var(--serif);font-weight:500;letter-spacing:0.01em;}
+  h1{font-size:clamp(2rem,4vw,3rem);line-height:1.1;margin:0;}
+  h2{font-size:clamp(1.5rem,2.6vw,2rem);margin:0;}
+  h3{font-size:1.25rem;margin:0;}
+  a{color:inherit;}
+  button{font-family:var(--sans);cursor:pointer;border:none;background:none;}
+  input,textarea{font-family:var(--sans);}
+
+  #app{min-height:100vh;display:flex;flex-direction:column;}
+
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:28px 48px;
+  }
+  .brandmark{display:flex;align-items:center;gap:12px;}
+  .brandmark .dot{width:8px;height:8px;border-radius:50%;background:var(--gold);}
+  .brandmark span{font-family:var(--serif);font-size:1.05rem;letter-spacing:0.04em;}
+  .eyebrow{
+    font-size:0.72rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);
+  }
+
+  .container{max-width:920px;margin:0 auto;padding:0 24px;width:100%;}
+  .wide{max-width:1080px;}
+
+  /* ---------- HOME ---------- */
+  .hero{padding:36px 0 12px;}
+  .hero h1{margin-bottom:18px;}
+  .hero p.lead{max-width:560px;color:var(--muted);font-size:1.05rem;}
+  .thread{
+    position:relative;margin:36px 0 8px;height:2px;background:var(--line);border-radius:2px;overflow:hidden;
+  }
+  .thread::after{
+    content:'';position:absolute;left:0;top:0;height:100%;width:38%;background:var(--gold);
+  }
+
+  .section-label{
+    display:flex;align-items:center;gap:14px;margin:44px 0 20px;
+  }
+  .section-label .eyebrow{white-space:nowrap;}
+  .section-label .rule{flex:1;height:1px;background:var(--line);}
+
+  .newproduct{
+    display:flex;gap:14px;align-items:center;margin-bottom:8px;flex-wrap:wrap;
+  }
+  .newproduct input[type=text]{
+    flex:1;min-width:220px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;
+    background:var(--card);font-size:0.98rem;color:var(--ink);
+  }
+  .newproduct input[type=text]:focus{outline:none;border-color:var(--gold);}
+
+  .btn{
+    padding:13px 24px;border-radius:12px;font-size:0.92rem;font-weight:500;
+    display:inline-flex;align-items:center;gap:8px;transition:transform .15s ease, background .2s ease, opacity .2s ease;
+    white-space:nowrap;
+  }
+  .btn-primary{background:var(--ink);color:var(--paper);}
+  .btn-primary:hover{transform:translateY(-1px);}
+  .btn-gold{background:var(--gold);color:var(--ink);}
+  .btn-gold:hover{transform:translateY(-1px);}
+  .btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line);}
+  .btn-ghost:hover{border-color:var(--gold);}
+  .btn-text{color:var(--muted);text-decoration:underline;text-underline-offset:3px;font-size:0.88rem;}
+  .btn:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+
+  .grid-products{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:60px;}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px 24px;
+  }
+  .prod-card{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;}
+  .prod-card .info{flex:1;min-width:200px;}
+  .prod-card h3{margin-bottom:4px;}
+  .prod-card .meta{font-size:0.82rem;color:var(--muted);}
+  .prod-card .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .progress-mini{width:120px;}
+  .progress-track{height:4px;background:var(--line);border-radius:4px;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--gold);border-radius:4px;transition:width .3s ease;}
+  .progress-num{font-size:0.75rem;color:var(--muted);margin-top:6px;}
+
+  .empty{
+    padding:40px 24px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--radius);
+  }
+
+  /* ---------- WIZARD ---------- */
+  .wizard-head{padding:32px 0 4px;}
+  .wizard-head .eyebrow{margin-bottom:6px;}
+  .wizard-head h2{margin-bottom:6px;}
+
+  .rail{
+    display:flex;align-items:center;gap:0;margin:28px 0 40px;overflow-x:auto;padding-bottom:4px;
+  }
+  .rail-item{
+    display:flex;align-items:center;flex:1;min-width:26px;
+  }
+  .rail-dot{
+    width:11px;height:11px;border-radius:50%;background:var(--line);border:2px solid var(--paper);flex-shrink:0;
+    transition:background .2s ease;cursor:pointer;
+  }
+  .rail-dot.done{background:var(--gold);}
+  .rail-dot.current{background:var(--ink);width:13px;height:13px;}
+  .rail-line{flex:1;height:1px;background:var(--line);}
+  .rail-line.done{background:var(--gold);}
+
+  .chapter-nums{font-size:0.8rem;color:var(--muted);margin-bottom:2px;}
+
+  .field{margin-bottom:26px;}
+  .field label.q{
+    display:block;font-family:var(--serif);font-size:1.08rem;margin-bottom:10px;color:var(--ink);
+  }
+  .field .hint{font-size:0.82rem;color:var(--muted);margin-top:-4px;margin-bottom:10px;}
+  .field textarea, .field input[type=text]{
+    width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:12px;
+    background:var(--card);font-size:0.96rem;color:var(--ink);resize:vertical;
+  }
+  .field textarea{min-height:88px;line-height:1.55;}
+  .field textarea:focus, .field input[type=text]:focus{outline:none;border-color:var(--gold);}
+
+  .chips{display:flex;flex-wrap:wrap;gap:10px;}
+  .chip{
+    display:flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid var(--line);
+    border-radius:999px;font-size:0.88rem;cursor:pointer;background:var(--card);user-select:none;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .chip input{display:none;}
+  .chip .box{
+    width:15px;height:15px;border-radius:4px;border:1.5px solid var(--muted);flex-shrink:0;position:relative;
+  }
+  .chip input:checked + .box{background:var(--gold);border-color:var(--gold);}
+  .chip input:checked + .box::after{
+    content:'';position:absolute;left:3px;top:0px;width:5px;height:8px;border:solid var(--ink);
+    border-width:0 2px 2px 0;transform:rotate(40deg);
+  }
+  .chip.active{border-color:var(--gold);background:#FCF9F2;}
+
+  .steps-list{display:flex;flex-direction:column;gap:10px;}
+  .steps-list .step-row{display:flex;align-items:center;gap:10px;}
+  .steps-list .step-num{
+    width:26px;height:26px;border-radius:50%;background:var(--gold-soft);color:var(--ink);
+    display:flex;align-items:center;justify-content:center;font-size:0.78rem;flex-shrink:0;font-family:var(--serif);
+  }
+
+  .sentence-builder{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;
+  }
+  .sentence-builder .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px;}
+  .sentence-builder input{
+    border:none;border-bottom:1.5px solid var(--gold);background:transparent;padding:4px 2px;
+    font-family:var(--serif);font-size:1rem;min-width:160px;flex:1;
+  }
+  .sentence-builder input:focus{outline:none;}
+  .sentence-preview{
+    font-family:var(--serif);font-style:italic;font-size:1.05rem;line-height:1.6;color:var(--ink);
+    border-top:1px dashed var(--line);padding-top:14px;
+  }
+  .sentence-preview .fill{color:var(--gold);font-style:normal;}
+
+  .radio-row{display:flex;gap:10px;flex-wrap:wrap;}
+
+  .wizard-nav{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:24px 0 80px;border-top:1px solid var(--line);margin-top:12px;
+  }
+  .autosave-note{font-size:0.76rem;color:var(--muted);display:flex;align-items:center;gap:6px;}
+  .autosave-note .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);}
+
+  /* ---------- RESUMO ---------- */
+  .resumo-wrap{padding:20px 0 100px;}
+  .resumo-doc{
+    background:var(--card);border:1px solid var(--line);border-radius:24px;
+    padding:56px;box-shadow:0 30px 60px -30px rgba(26,26,24,0.15);
+  }
+  .resumo-banner{
+    background:var(--ink);color:var(--paper);border-radius:16px;padding:40px 36px;margin-bottom:36px;
+  }
+  .resumo-banner .eyebrow{color:var(--gold-soft);}
+  .resumo-banner h1{color:var(--paper);margin-top:8px;font-size:clamp(1.7rem,3vw,2.3rem);}
+  .resumo-quote{
+    font-family:var(--serif);font-style:italic;font-size:1.3rem;line-height:1.55;margin-top:18px;
+    border-left:2px solid var(--gold);padding-left:16px;
+  }
+  .resumo-section{margin-bottom:34px;}
+  .resumo-section h3{
+    font-size:0.78rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);
+    font-family:var(--sans);font-weight:700;margin-bottom:14px;
+  }
+  .resumo-section .qa{margin-bottom:16px;}
+  .resumo-section .qa .q{font-size:0.86rem;color:var(--muted);margin-bottom:4px;}
+  .resumo-section .qa .a{font-size:1rem;white-space:pre-wrap;}
+  .resumo-section .qa .a.empty-a{color:var(--muted);font-style:italic;}
+  .tag-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;}
+  .tag{
+    background:var(--gold-soft);color:var(--ink);font-size:0.82rem;padding:5px 12px;border-radius:999px;
+  }
+  .divider{height:1px;background:var(--line);margin:36px 0;}
+  .resumo-cta{
+    background:#FCF9F2;border:1px solid var(--gold-soft);border-radius:16px;padding:28px 30px;margin-top:44px;
+    text-align:center;
+  }
+  .resumo-cta p{margin:0 0 16px;color:var(--ink);font-size:1rem;}
+  .resumo-cta .serif{font-size:1.2rem;display:block;margin-bottom:8px;}
+  .resumo-actions{display:flex;gap:12px;justify-content:center;margin:28px 0 0;flex-wrap:wrap;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+
+  @media (max-width:720px){
+    .topbar{padding:22px 20px;}
+    .container{padding:0 18px;}
+    .resumo-doc{padding:30px 20px;border-radius:16px;}
+    .resumo-banner{padding:28px 22px;}
+    .prod-card{flex-direction:column;align-items:flex-start;}
+  }
+
+  .print-only{display:none;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* =========================================================
+   DADOS DO CANVAS — capítulos e campos
+   ========================================================= */
+const CHAPTERS = [
+  {
+    id:'identificacao', titulo:'Identificação & Resumo Executivo',
+    fields:[
+      {id:'nome_produto', tipo:'text', label:'Nome provisório do produto'},
+      {id:'versao', tipo:'text', label:'Versão'},
+      {id:'resumo_executivo', tipo:'textarea', label:'Em poucas linhas, o que é este produto?'}
+    ]
+  },
+  {
+    id:'problema', titulo:'O Problema',
+    fields:[
+      {id:'problema_principal', tipo:'textarea', label:'Qual problema principal este produto foi criado para resolver?'},
+      {id:'sintomas', tipo:'checkbox', outros:true, label:'Quais sintomas demonstram que esse problema existe dentro da empresa?',
+        opcoes:['Baixa produtividade','Baixo engajamento','Falhas de comunicação','Baixa performance comercial','Lideranças despreparadas','Conflitos internos','Falta de integração entre equipes','Dificuldade em atingir metas']},
+      {id:'impacto_empresa', tipo:'textarea', label:'O que acontece quando esse problema não é resolvido? Para a empresa:'},
+      {id:'impacto_gestores', tipo:'textarea', label:'Para os gestores:'},
+      {id:'impacto_equipes', tipo:'textarea', label:'Para as equipes:'}
+    ]
+  },
+  {
+    id:'publico', titulo:'Público-alvo',
+    fields:[
+      {id:'cargo', tipo:'text', label:'Cargo de quem contrata'},
+      {id:'area', tipo:'text', label:'Área'},
+      {id:'segmento', tipo:'text', label:'Segmento'},
+      {id:'porte_empresa', tipo:'text', label:'Porte da empresa'},
+      {id:'quem_participa', tipo:'textarea', label:'Quem participa da experiência?'}
+    ]
+  },
+  {
+    id:'transformacao', titulo:'Transformação Prometida',
+    fields:[
+      {id:'antes', tipo:'textarea', label:'Como a empresa está antes da aplicação do produto?'},
+      {id:'depois', tipo:'textarea', label:'Como a empresa estará depois?'},
+      {id:'mudancas_praticas', tipo:'checkbox', outros:true, label:'Quais mudanças práticas deverão ser percebidas?',
+        opcoes:['Maior engajamento','Melhor comunicação','Melhor desempenho','Maior integração','Maior colaboração','Desenvolvimento de liderança','Melhoria de vendas','Maior comprometimento']}
+    ]
+  },
+  {
+    id:'diferencial', titulo:'Diferencial Competitivo',
+    fields:[
+      {id:'diferencial', tipo:'textarea', label:'O que torna este produto diferente das soluções já existentes no mercado?'},
+      {id:'porque_escolheria', tipo:'textarea', label:'Por que uma empresa escolheria este produto em vez de outro?'}
+    ]
+  },
+  {
+    id:'metodologia', titulo:'Metodologia & Gamificação',
+    fields:[
+      {id:'metodologia', tipo:'textarea', label:'Como a transformação acontece? Descreva sua metodologia.'},
+      {id:'etapas', tipo:'steps', label:'Possui etapas? Se sim, quais?', n:5},
+      {id:'gamificacao_elementos', tipo:'checkbox', outros:true, label:'Quais elementos de gamificação serão utilizados? (se aplicável)',
+        opcoes:['Missões','Personagens','Desafios','Competições','Cooperação entre equipes','Sistema de pontuação','Ranking','Premiações','Narrativas imersivas']},
+      {id:'gamificacao_contribuicao', tipo:'textarea', label:'Como a gamificação contribui para a aprendizagem?'}
+    ]
+  },
+  {
+    id:'experiencia', titulo:'Experiência do Participante',
+    fields:[
+      {id:'vivencia', tipo:'textarea', label:'O que os participantes irão vivenciar?'},
+      {id:'aprendizado', tipo:'textarea', label:'O que eles irão aprender?'},
+      {id:'capacidade_pos', tipo:'textarea', label:'O que eles serão capazes de fazer depois do treinamento?'}
+    ]
+  },
+  {
+    id:'formato', titulo:'Formato de Entrega & Itens Inclusos',
+    fields:[
+      {id:'formato_entrega', tipo:'checkbox', outros:false, label:'Formato', opcoes:['Presencial','Online','Híbrido']},
+      {id:'duracao', tipo:'text', label:'Duração'},
+      {id:'num_ideal', tipo:'text', label:'Número ideal de participantes'},
+      {id:'num_max', tipo:'text', label:'Número máximo de participantes'},
+      {id:'itens_inclusos', tipo:'checkbox', outros:true, label:'O que está incluso na entrega?',
+        opcoes:['Diagnóstico','Treinamento','Material de apoio','Apostila','Certificado','Relatório','Plano de ação','Mentoria','Acompanhamento']}
+    ]
+  },
+  {
+    id:'indicadores', titulo:'Indicadores de Resultado',
+    fields:[
+      {id:'como_medir', tipo:'textarea', label:'Como será possível medir o sucesso deste produto?'},
+      {id:'indicadores', tipo:'checkbox', outros:true, label:'Quais indicadores poderão ser acompanhados?',
+        opcoes:['Performance','Vendas','Engajamento','Comunicação','Liderança','Produtividade','Clima organizacional','Retenção']}
+    ]
+  },
+  {
+    id:'comercial', titulo:'Modelo Comercial',
+    fields:[
+      {id:'formato_contratacao', tipo:'checkbox', outros:true, label:'Formato da contratação',
+        opcoes:['Treinamento avulso','Programa','Jornada de desenvolvimento','Projeto corporativo','Contrato recorrente','Assinatura']},
+      {id:'valor_minimo', tipo:'text', label:'Valor mínimo aceitável (R$)'},
+      {id:'valor_ideal', tipo:'text', label:'Valor ideal (R$)'},
+      {id:'valor_premium', tipo:'text', label:'Valor premium (R$)'}
+    ]
+  },
+  {
+    id:'posicionamento', titulo:'Posicionamento & Visão de Futuro',
+    fields:[
+      {id:'posicionamento', tipo:'sentence', label:'Complete a frase de posicionamento'},
+      {id:'visao_futuro', tipo:'textarea', label:'Se este produto se tornar um sucesso absoluto, como ele será reconhecido pelo mercado?'}
+    ]
+  },
+  {
+    id:'origem', titulo:'Origem da Ideia & Resumo Final',
+    fields:[
+      {id:'origem_ideia', tipo:'textarea', label:'Por que este produto existe? Qual experiência, problema ou situação motivou sua criação?'},
+      {id:'resumo_final', tipo:'textarea', label:'Em uma frase: qual é a principal transformação que este produto entrega?'}
+    ]
+  }
+];
+
+const WHATSAPP_LINK = "https://wa.me/5511944906572?text=Oi%20Daniela%2C%20tenho%20uma%20d%C3%BAvida%20sobre%20o%20canvas%20de%20estrutura%C3%A7%C3%A3o%20de%20produto.";
+
+/* =========================================================
+   ESTADO / STORAGE
+   ========================================================= */
+const STORAGE_KEY = 'augusto_canvas_produtos_v1';
+
+function loadProducts(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  }catch(e){ return []; }
+}
+function saveProducts(list){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+}
+let PRODUCTS = loadProducts();
+
+function newProduct(nome){
+  return {
+    id: 'p_' + Date.now(),
+    nome: nome,
+    criadoEm: new Date().toISOString(),
+    atualizadoEm: new Date().toISOString(),
+    respostas: {},
+    completedChapters: [],
+    finalizado: false
+  };
+}
+function getProduct(id){ return PRODUCTS.find(p => p.id === id); }
+function persist(){ saveProducts(PRODUCTS); }
+
+function chapterProgress(product){
+  const total = CHAPTERS.length;
+  const done = product.completedChapters.length;
+  return Math.round((done/total)*100);
+}
+
+/* =========================================================
+   ROTEAMENTO SIMPLES (via hash)
+   ========================================================= */
+function route(){
+  const hash = window.location.hash.slice(1);
+  const parts = hash.split('/').filter(Boolean);
+  if(parts[0] === 'produto' && parts[1]){
+    const product = getProduct(parts[1]);
+    if(!product){ window.location.hash = ''; return; }
+    if(parts[2] === 'resumo'){
+      renderResumo(product);
+    } else {
+      const chapterIndex = parts[2] ? parseInt(parts[2],10) : 0;
+      renderWizard(product, Math.min(Math.max(chapterIndex,0), CHAPTERS.length-1));
+    }
+  } else {
+    renderHome();
+  }
+}
+window.addEventListener('hashchange', route);
+
+/* =========================================================
+   HELPERS DE UI
+   ========================================================= */
+function el(html){
+  const t = document.createElement('template');
+  t.innerHTML = html.trim();
+  return t.content.firstElementChild;
+}
+function escapeHtml(str){
+  if(str === undefined || str === null) return '';
+  return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function fmtDate(iso){
+  const d = new Date(iso);
+  return d.toLocaleDateString('pt-BR', {day:'2-digit', month:'short', year:'numeric'});
+}
+
+function topbar(){
+  return `
+    <div class="topbar">
+      <a href="#" class="brandmark"><span class="dot"></span><span>estúdio de clareza</span></a>
+      <div style="display:flex;align-items:center;gap:18px;">
+        <a href="${WHATSAPP_LINK}" target="_blank" class="btn-text" style="font-size:0.78rem;">dúvidas? me chama</a>
+        <div class="eyebrow">preparado por Daniela Paiva</div>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   HOME
+   ========================================================= */
+function renderHome(){
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    ${topbar()}
+    <div class="container">
+      <div class="hero">
+        <div class="eyebrow">canvas de estruturação de produto</div>
+        <h1 style="margin-top:10px;">Parabéns por dar<br>esse primeiro passo, Augusto.</h1>
+        <p class="lead">Seguir um sonho e começar a construir ele com os pés no chão, como você está fazendo, já é raro. Pra comunicar seus produtos de um jeito que as pessoas entendam na hora, o primeiro passo é ter clareza total sobre cada um: o que ele entrega, pra quem é e que problema resolve de verdade. Esse canvas existe pra isso. Responda com calma, no seu ritmo, cada resposta te aproxima de uma comunicação mais assertiva. Fica tudo salvo aqui neste navegador, você pode fechar e voltar quando quiser.</p>
+        <div class="thread"></div>
+      </div>
+
+      <div class="section-label">
+        <div class="eyebrow">novo produto</div>
+        <div class="rule"></div>
+      </div>
+      <form id="form-novo" class="newproduct">
+        <input type="text" id="input-novo-nome" placeholder="Como você chamaria esse produto por enquanto?" required>
+        <button type="submit" class="btn btn-gold">Começar a estruturar</button>
+      </form>
+
+      <div class="section-label">
+        <div class="eyebrow">seus produtos</div>
+        <div class="rule"></div>
+      </div>
+      <div class="grid-products" id="grid-produtos"></div>
+    </div>
+  `;
+
+  const grid = document.getElementById('grid-produtos');
+  if(PRODUCTS.length === 0){
+    grid.innerHTML = `<div class="empty">Nenhum produto ainda. Comece pelo campo acima, um passo já organiza a ideia.</div>`;
+  } else {
+    grid.innerHTML = PRODUCTS.slice().reverse().map(p => {
+      const pct = chapterProgress(p);
+      const statusBtn = p.finalizado
+        ? `<a href="#produto/${p.id}/resumo" class="btn btn-ghost">Ver resumo</a>`
+        : `<a href="#produto/${p.id}/0" class="btn btn-primary">${pct>0?'Continuar':'Preencher'}</a>`;
+      return `
+        <div class="card prod-card">
+          <div class="info">
+            <h3>${escapeHtml(p.nome)}</h3>
+            <div class="meta">Criado em ${fmtDate(p.criadoEm)} · ${pct}% preenchido${p.finalizado?' · resumo pronto':''}</div>
+            <div class="progress-mini" style="margin-top:10px;">
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+            </div>
+          </div>
+          <div class="actions">
+            ${statusBtn}
+            <button class="btn btn-text" data-del="${p.id}">excluir</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('form-novo').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = document.getElementById('input-novo-nome');
+    const nome = input.value.trim();
+    if(!nome) return;
+    const p = newProduct(nome);
+    PRODUCTS.push(p);
+    persist();
+    window.location.hash = `#produto/${p.id}/0`;
+  });
+
+  grid.querySelectorAll('[data-del]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-del');
+      const prod = getProduct(id);
+      if(confirm(`Excluir "${prod.nome}"? Essa ação não pode ser desfeita.`)){
+        PRODUCTS = PRODUCTS.filter(p => p.id !== id);
+        persist();
+        renderHome();
+      }
+    });
+  });
+}
+
+/* =========================================================
+   WIZARD — CAMPOS
+   ========================================================= */
+function fieldValue(product, fieldId, fallback){
+  const v = product.respostas[fieldId];
+  return v === undefined ? fallback : v;
+}
+
+function renderFieldHtml(product, field){
+  const val = product.respostas[field.id];
+
+  if(field.tipo === 'text'){
+    return `
+      <div class="field" data-field="${field.id}">
+        <label class="q">${escapeHtml(field.label)}</label>
+        <input type="text" data-key="${field.id}" value="${escapeHtml(val || '')}">
+      </div>
+    `;
+  }
+
+  if(field.tipo === 'textarea'){
+    return `
+      <div class="field" data-field="${field.id}">
+        <label class="q">${escapeHtml(field.label)}</label>
+        <textarea data-key="${field.id}" rows="3">${escapeHtml(val || '')}</textarea>
+      </div>
+    `;
+  }
+
+  if(field.tipo === 'checkbox'){
+    const current = val || {selected:[], outros:''};
+    const chips = field.opcoes.map(op => {
+      const checked = current.selected && current.selected.includes(op);
+      return `
+        <label class="chip ${checked?'active':''}">
+          <input type="checkbox" data-key="${field.id}" data-opt="${escapeHtml(op)}" ${checked?'checked':''}>
+          <span class="box"></span>
+          ${escapeHtml(op)}
+        </label>
+      `;
+    }).join('');
+    const outrosChecked = current.selected && current.selected.includes('Outros');
+    const outrosHtml = field.outros ? `
+      <label class="chip ${outrosChecked?'active':''}">
+        <input type="checkbox" data-key="${field.id}" data-opt="Outros" ${outrosChecked?'checked':''}>
+        <span class="box"></span>
+        Outros
+      </label>
+    ` : '';
+    const outrosInput = (field.outros && outrosChecked) ? `
+      <input type="text" style="margin-top:12px;" data-key="${field.id}" data-outros-text="1"
+        placeholder="Quais?" value="${escapeHtml(current.outros || '')}">
+    ` : '';
+    return `
+      <div class="field" data-field="${field.id}">
+        <label class="q">${escapeHtml(field.label)}</label>
+        <div class="chips">${chips}${outrosHtml}</div>
+        ${outrosInput}
+      </div>
+    `;
+  }
+
+  if(field.tipo === 'steps'){
+    const current = val || [];
+    const rows = Array.from({length:field.n}).map((_,i) => `
+      <div class="step-row">
+        <div class="step-num">${i+1}</div>
+        <input type="text" style="flex:1;" data-key="${field.id}" data-step="${i}"
+          value="${escapeHtml(current[i] || '')}" placeholder="Etapa ${i+1} (opcional)">
+      </div>
+    `).join('');
+    return `
+      <div class="field" data-field="${field.id}">
+        <label class="q">${escapeHtml(field.label)}</label>
+        <div class="steps-list">${rows}</div>
+      </div>
+    `;
+  }
+
+  if(field.tipo === 'sentence'){
+    const current = val || {quem:'', oque:'', como:''};
+    return `
+      <div class="field" data-field="${field.id}">
+        <label class="q">${escapeHtml(field.label)}</label>
+        <div class="sentence-builder">
+          <div class="row">
+            <span>Este produto foi criado para ajudar</span>
+            <input type="text" data-key="${field.id}" data-part="quem" value="${escapeHtml(current.quem)}" placeholder="quem">
+            <span>a alcançar</span>
+          </div>
+          <div class="row">
+            <input type="text" data-key="${field.id}" data-part="oque" value="${escapeHtml(current.oque)}" placeholder="qual resultado" style="min-width:220px;">
+            <span>através de</span>
+            <input type="text" data-key="${field.id}" data-part="como" value="${escapeHtml(current.como)}" placeholder="como">
+          </div>
+          <div class="sentence-preview">
+            Este produto foi criado para ajudar
+            <span class="fill">${escapeHtml(current.quem) || '____________'}</span>
+            a alcançar
+            <span class="fill">${escapeHtml(current.oque) || '____________'}</span>
+            através de
+            <span class="fill">${escapeHtml(current.como) || '____________'}</span>.
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  return '';
+}
+
+function bindFieldEvents(container, product){
+  container.querySelectorAll('input[type=text], textarea').forEach(input => {
+    if(input.hasAttribute('data-opt')) return; // checkboxes handled separately
+    input.addEventListener('input', () => {
+      const key = input.getAttribute('data-key');
+      if(input.hasAttribute('data-step')){
+        const idx = parseInt(input.getAttribute('data-step'),10);
+        const arr = product.respostas[key] ? product.respostas[key].slice() : [];
+        arr[idx] = input.value;
+        product.respostas[key] = arr;
+      } else if(input.hasAttribute('data-part')){
+        const part = input.getAttribute('data-part');
+        const obj = Object.assign({quem:'',oque:'',como:''}, product.respostas[key] || {});
+        obj[part] = input.value;
+        product.respostas[key] = obj;
+        const preview = input.closest('.sentence-builder').querySelector('.sentence-preview');
+        preview.innerHTML = `Este produto foi criado para ajudar
+          <span class="fill">${escapeHtml(obj.quem) || '____________'}</span>
+          a alcançar
+          <span class="fill">${escapeHtml(obj.oque) || '____________'}</span>
+          através de
+          <span class="fill">${escapeHtml(obj.como) || '____________'}</span>.`;
+      } else if(input.hasAttribute('data-outros-text')){
+        const obj = Object.assign({selected:[],outros:''}, product.respostas[key] || {});
+        obj.outros = input.value;
+        product.respostas[key] = obj;
+      } else {
+        product.respostas[key] = input.value;
+      }
+      touchAndSave(product);
+    });
+  });
+
+  container.querySelectorAll('input[data-opt]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const key = cb.getAttribute('data-key');
+      const opt = cb.getAttribute('data-opt');
+      const obj = Object.assign({selected:[],outros:''}, product.respostas[key] || {});
+      obj.selected = obj.selected || [];
+      if(cb.checked){
+        if(!obj.selected.includes(opt)) obj.selected.push(opt);
+      } else {
+        obj.selected = obj.selected.filter(o => o !== opt);
+        if(opt === 'Outros') obj.outros = '';
+      }
+      product.respostas[key] = obj;
+      touchAndSave(product);
+      // re-render this field only, to show/hide the "outros" text input and chip active state
+      const fieldWrap = cb.closest('[data-field]');
+      const fieldDef = findFieldById(key);
+      fieldWrap.outerHTML = renderFieldHtml(product, fieldDef);
+      bindFieldEvents(document.querySelector(`[data-field="${key}"]`).parentElement, product);
+    });
+  });
+}
+
+function findFieldById(fieldId){
+  for(const ch of CHAPTERS){
+    for(const f of ch.fields){
+      if(f.id === fieldId) return f;
+    }
+  }
+  return null;
+}
+
+function touchAndSave(product){
+  product.atualizadoEm = new Date().toISOString();
+  persist();
+  const note = document.getElementById('autosave-note');
+  if(note){
+    note.innerHTML = `<span class="dot"></span> salvo agora`;
+  }
+}
+
+/* =========================================================
+   WIZARD — RENDER
+   ========================================================= */
+function renderWizard(product, chapterIndex){
+  const app = document.getElementById('app');
+  const chapter = CHAPTERS[chapterIndex];
+  const isLast = chapterIndex === CHAPTERS.length - 1;
+  const isFirst = chapterIndex === 0;
+
+  const railHtml = CHAPTERS.map((ch, i) => {
+    const done = product.completedChapters.includes(i);
+    const current = i === chapterIndex;
+    const dot = `<span class="rail-dot ${done?'done':''} ${current?'current':''}" data-goto="${i}" title="${escapeHtml(ch.titulo)}"></span>`;
+    const line = i < CHAPTERS.length - 1 ? `<span class="rail-line ${done?'done':''}"></span>` : '';
+    return `<span class="rail-item">${dot}${line}</span>`;
+  }).join('');
+
+  app.innerHTML = `
+    ${topbar()}
+    <div class="container">
+      <div class="wizard-head">
+        <a href="#" class="btn-text" style="font-size:0.82rem;">&larr; painel de ${escapeHtml(product.nome)}</a>
+        <div class="chapter-nums" style="margin-top:16px;">Capítulo ${chapterIndex+1} de ${CHAPTERS.length}</div>
+        <h2>${escapeHtml(chapter.titulo)}</h2>
+      </div>
+      <div class="rail">${railHtml}</div>
+      <div id="fields-wrap">
+        ${chapter.fields.map(f => renderFieldHtml(product, f)).join('')}
+      </div>
+      <div class="wizard-nav">
+        <div>
+          ${isFirst ? '' : `<button class="btn btn-ghost" id="btn-prev">Voltar</button>`}
+        </div>
+        <div style="display:flex;align-items:center;gap:18px;">
+          <div class="autosave-note" id="autosave-note"><span class="dot"></span> salvo automaticamente</div>
+          <button class="btn ${isLast?'btn-gold':'btn-primary'}" id="btn-next">
+            ${isLast ? 'Concluir e gerar resumo' : 'Próximo capítulo'}
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  bindFieldEvents(document.getElementById('fields-wrap'), product);
+
+  app.querySelectorAll('.rail-dot').forEach(dot => {
+    dot.addEventListener('click', () => {
+      const i = parseInt(dot.getAttribute('data-goto'),10);
+      window.location.hash = `#produto/${product.id}/${i}`;
+    });
+  });
+
+  const prevBtn = document.getElementById('btn-prev');
+  if(prevBtn){
+    prevBtn.addEventListener('click', () => {
+      window.location.hash = `#produto/${product.id}/${chapterIndex-1}`;
+    });
+  }
+
+  document.getElementById('btn-next').addEventListener('click', () => {
+    if(!product.completedChapters.includes(chapterIndex)){
+      product.completedChapters.push(chapterIndex);
+    }
+    persist();
+    if(isLast){
+      product.finalizado = true;
+      persist();
+      window.location.hash = `#produto/${product.id}/resumo`;
+    } else {
+      window.location.hash = `#produto/${product.id}/${chapterIndex+1}`;
+    }
+  });
+}
+
+/* =========================================================
+   RESUMO
+   ========================================================= */
+function answerText(product, fieldId){
+  const f = findFieldById(fieldId);
+  const val = product.respostas[fieldId];
+  if(!val) return null;
+
+  if(f.tipo === 'checkbox'){
+    const tags = (val.selected || []).filter(s => s !== 'Outros');
+    if(val.selected && val.selected.includes('Outros') && val.outros){
+      tags.push(val.outros);
+    }
+    if(tags.length === 0) return null;
+    return {type:'tags', tags};
+  }
+  if(f.tipo === 'steps'){
+    const steps = (val || []).filter(s => s && s.trim());
+    if(steps.length === 0) return null;
+    return {type:'list', items:steps};
+  }
+  if(f.tipo === 'sentence'){
+    if(!val.quem && !val.oque && !val.como) return null;
+    return {type:'text', text:`Este produto foi criado para ajudar ${val.quem || '(não definido)'} a alcançar ${val.oque || '(não definido)'} através de ${val.como || '(não definido)'}.`};
+  }
+  if(typeof val === 'string'){
+    if(!val.trim()) return null;
+    return {type:'text', text:val};
+  }
+  return null;
+}
+
+function renderAnswerBlock(product, field){
+  const ans = answerText(product, field.id);
+  if(!ans){
+    return `<div class="qa"><div class="q">${escapeHtml(field.label)}</div><div class="a empty-a">não respondido</div></div>`;
+  }
+  if(ans.type === 'tags'){
+    return `<div class="qa"><div class="q">${escapeHtml(field.label)}</div>
+      <div class="tag-row">${ans.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}</div></div>`;
+  }
+  if(ans.type === 'list'){
+    return `<div class="qa"><div class="q">${escapeHtml(field.label)}</div>
+      <div class="a">${ans.items.map((s,i) => `${i+1}. ${escapeHtml(s)}`).join('<br>')}</div></div>`;
+  }
+  return `<div class="qa"><div class="q">${escapeHtml(field.label)}</div><div class="a">${escapeHtml(ans.text)}</div></div>`;
+}
+
+function renderResumo(product){
+  const app = document.getElementById('app');
+
+  const resumoFinal = product.respostas.resumo_final;
+  const posicionamento = product.respostas.posicionamento;
+  const posicionamentoTexto = posicionamento && (posicionamento.quem || posicionamento.oque || posicionamento.como)
+    ? `Este produto foi criado para ajudar ${posicionamento.quem || '(não definido)'} a alcançar ${posicionamento.oque || '(não definido)'} através de ${posicionamento.como || '(não definido)'}.`
+    : null;
+
+  const sectionsHtml = CHAPTERS.map(ch => `
+    <div class="resumo-section">
+      <h3>${escapeHtml(ch.titulo)}</h3>
+      ${ch.fields.map(f => renderAnswerBlock(product, f)).join('')}
+    </div>
+  `).join('<div class="divider"></div>');
+
+  app.innerHTML = `
+    ${topbar()}
+    <div class="container wide">
+      <div class="resumo-wrap">
+        <a href="#" class="btn-text" style="font-size:0.82rem;">&larr; voltar ao painel</a>
+
+        <div class="resumo-actions" style="justify-content:flex-start;margin-top:20px;">
+          <button class="btn btn-gold" id="btn-pdf">Baixar resumo em PDF</button>
+          <a href="#produto/${product.id}/0" class="btn btn-ghost">Editar respostas</a>
+        </div>
+
+        <div class="resumo-doc" id="resumo-doc">
+          <div class="resumo-banner">
+            <div class="eyebrow">canvas de estruturação de produto</div>
+            <h1>${escapeHtml(product.nome)}</h1>
+            ${resumoFinal ? `<div class="resumo-quote">${escapeHtml(resumoFinal)}</div>` : ''}
+          </div>
+
+          ${posicionamentoTexto ? `
+            <div class="resumo-section">
+              <h3>Posicionamento</h3>
+              <div class="a" style="font-family:var(--serif);font-style:italic;font-size:1.1rem;">${escapeHtml(posicionamentoTexto)}</div>
+            </div>
+            <div class="divider"></div>
+          ` : ''}
+
+          ${sectionsHtml}
+
+          <div class="resumo-cta">
+            <span class="serif">Você acabou de dar clareza a uma ideia que ainda estava em rascunho.</span>
+            <p>Qualquer dúvida durante esse processo, sobre esse produto ou sobre os próximos passos, me chama sem cerimônia.</p>
+            <div class="resumo-actions">
+              <a href="${WHATSAPP_LINK}" target="_blank" class="btn btn-primary">Falar com a Daniela</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('btn-pdf').addEventListener('click', () => {
+    const btn = document.getElementById('btn-pdf');
+    const original = btn.textContent;
+    btn.textContent = 'Gerando PDF...';
+    btn.disabled = true;
+    const doc = document.getElementById('resumo-doc');
+    html2pdf().set({
+      margin: 10,
+      filename: `${product.nome.replace(/[^a-z0-9]/gi,'-')}-resumo.pdf`,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, backgroundColor: '#FAFAF7' },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['avoid-all','css','legacy'] }
+    }).from(doc).save().then(() => {
+      btn.textContent = original;
+      btn.disabled = false;
+    });
+  });
+}
+
+/* =========================================================
+   BOOT
+   ========================================================= */
+route();
+</script>
+</body>
+</html>
